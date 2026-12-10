@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoffeeHub — Responsive Coffee Shop Website Prototype</title>
+    <meta name="description" content="CoffeeHub responsive coffee shop website prototype with customer-facing and admin interface demonstrations.">
+    <meta name="theme-color" content="#d97706">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden-view { display: none !important; }
+        .glass-nav { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .btn-modern { transition: all 0.3s ease; }
+        .btn-modern:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .modal-overlay { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <header id="user-nav" class="glass-nav shadow-sm sticky top-0 z-50 transition-all border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="switchView('home-view')">
+                    <div class="bg-amber-600 text-white p-2 rounded-lg"><i class="fa-solid fa-mug-hot text-xl"></i></div>
+                    <span class="font-bold text-2xl tracking-tighter text-gray-900">Coffee<span class="text-amber-600">Hub</span></span>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#" onclick="switchView('menu-view')" class="text-gray-600 hover:text-amber-600 font-medium transition">Menu</a>
+                    <a href="#" onclick="switchView('reserve-view')" class="text-gray-600 hover:text-amber-600 font-medium transition">Reservations</a>
+                    <a href="#" onclick="switchView('history-view')" class="text-gray-600 hover:text-amber-600 font-medium transition">My Orders</a>
+                    <a href="#" onclick="switchView('contact-view')" class="text-gray-600 hover:text-amber-600 font-medium transition">Contact</a>
+                </nav>
+
+                <div class="flex items-center space-x-5">
+                    <button onclick="switchView('cart-view')" class="text-gray-700 hover:text-amber-600 relative transition">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-amber-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">2</span>
+                    </button>
+                    <button onclick="switchView('login-view')" class="text-sm font-semibold text-gray-700 hover:text-amber-600 transition">Sign In</button>
+                    <button onclick="switchView('admin-login-view')" class="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded hover:bg-gray-200 transition"><i class="fa-solid fa-shield-halved mr-1"></i> Admin</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <header id="admin-nav" class="bg-slate-900 text-white shadow-md sticky top-0 z-50 hidden-view">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16 items-center">
+            <div class="font-bold text-xl tracking-tighter flex items-center">
+                <i class="fa-solid fa-shield-halved text-amber-500 mr-2"></i> Admin Portal
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#" onclick="switchView('admin-dash')" class="text-gray-300 hover:text-white text-sm font-medium"><i class="fa-solid fa-chart-line mr-1"></i> Reports</a>
+                <a href="#" onclick="switchView('admin-menu')" class="text-gray-300 hover:text-white text-sm font-medium"><i class="fa-solid fa-box mr-1"></i> Products</a>
+                <a href="#" onclick="switchView('admin-orders')" class="text-gray-300 hover:text-white text-sm font-medium"><i class="fa-solid fa-receipt mr-1"></i> Orders</a>
+                <a href="#" onclick="switchView('admin-users')" class="text-gray-300 hover:text-white text-sm font-medium"><i class="fa-solid fa-users mr-1"></i> Users</a>
+            </nav>
+            <button onclick="switchMode('user')" class="text-sm font-medium bg-white text-slate-900 px-4 py-2 rounded-md hover:bg-gray-200 transition">Logout</button>
+        </div>
+    </header>
+
+    <div class="bg-amber-50 border-b border-amber-100 px-4 py-2 text-center text-xs sm:text-sm text-amber-900" role="note">
+        Portfolio prototype: account, order, reservation, payment and admin actions are demonstrations only; no live backend or payment gateway is connected.
+    </div>
+
+    <main class="flex-grow flex flex-col relative">
+        
+        <section id="home-view" class="view-section flex-grow flex flex-col relative w-full">
+            <div class="relative bg-cover bg-center overflow-hidden flex items-center" style="background-image: url('assets/hero.jpg'); min-height: 80vh;">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-20 fade-in">
+                    <div class="max-w-2xl">
+                        <span class="text-amber-500 font-bold tracking-wider uppercase text-sm mb-4 block">Welcome to the Modern Cafe</span>
+                        <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-tight">Crafted Coffee.<br>Perfect Moments.</h1>
+                        <p class="text-lg text-gray-200 mb-10 leading-relaxed">Experience ethically sourced, perfectly roasted beans served in a modern atmosphere. Order online for quick pickup or reserve a table today.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="switchView('menu-view')" class="btn-modern bg-amber-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg shadow-amber-600/30">Order Now <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                            <button onclick="switchView('reserve-view')" class="btn-modern bg-white/10 backdrop-blur-md border border-white/30 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition">Book a Table</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-extrabold text-gray-900">Popular Picks</h2>
+                    <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Our most loved beverages crafted by expert baristas.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div onclick="openProductDetail('Classic Espresso', 'assets/coffee1.jpeg', '300', 'Strong, bold, and pure. Extracted to perfection.')" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer">
+                        <div class="relative overflow-hidden h-60">
+                            <img src="assets/coffee1.jpeg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 text-center">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Classic Espresso</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳300</span>
+                        </div>
+                    </div>
+                    <div onclick="openProductDetail('Artisan Latte', 'assets/coffee2.jpg', '450', 'Smooth espresso blended with silky steamed milk.')" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer">
+                        <div class="relative overflow-hidden h-60">
+                            <img src="assets/coffee2.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 text-center">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Artisan Latte</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳450</span>
+                        </div>
+                    </div>
+                    <div onclick="openProductDetail('Rich Cappuccino', 'assets/coffee3.jpg', '400', 'Perfect balance of espresso, hot milk, and airy foam.')" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group cursor-pointer">
+                        <div class="relative overflow-hidden h-60">
+                            <img src="assets/coffee3.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 text-center">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">Rich Cappuccino</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳400</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu-view" class="view-section hidden-view max-w-7xl mx-auto px-4 py-16 fade-in w-full">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-extrabold text-gray-900">Our Signature Menu</h2>
+                <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Click on any item to view details and reviews.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group">
+                    <div class="relative overflow-hidden h-60 cursor-pointer" onclick="openProductDetail('Classic Espresso', 'assets/coffee1.jpeg', '300', 'Strong, bold, and pure. Extracted to perfection.')">
+                        <img src="assets/coffee1.jpeg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-gray-900 cursor-pointer hover:text-amber-600" onclick="openProductDetail('Classic Espresso', 'assets/coffee1.jpeg', '300', 'Strong, bold, and pure. Extracted to perfection.')">Classic Espresso</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳300</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6">Strong, bold, and pure. Extracted to perfection.</p>
+                        <button onclick="alert('Espresso added to your cart!')" class="w-full bg-gray-900 text-white py-3 rounded-xl font-semibold hover:bg-amber-600 transition-colors">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group">
+                    <div class="relative overflow-hidden h-60 cursor-pointer" onclick="openProductDetail('Artisan Latte', 'assets/coffee2.jpg', '450', 'Smooth espresso blended with silky steamed milk.')">
+                        <img src="assets/coffee2.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-gray-900 cursor-pointer hover:text-amber-600" onclick="openProductDetail('Artisan Latte', 'assets/coffee2.jpg', '450', 'Smooth espresso blended with silky steamed milk.')">Artisan Latte</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳450</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6">Smooth espresso blended with silky steamed milk.</p>
+                        <button onclick="alert('Latte added to your cart!')" class="w-full bg-gray-900 text-white py-3 rounded-xl font-semibold hover:bg-amber-600 transition-colors">Add to Cart</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 group">
+                    <div class="relative overflow-hidden h-60 cursor-pointer" onclick="openProductDetail('Rich Cappuccino', 'assets/coffee3.jpg', '400', 'Perfect balance of espresso, hot milk, and airy foam.')">
+                        <img src="assets/coffee3.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-gray-900 cursor-pointer hover:text-amber-600" onclick="openProductDetail('Rich Cappuccino', 'assets/coffee3.jpg', '400', 'Perfect balance of espresso, hot milk, and airy foam.')">Rich Cappuccino</h3>
+                            <span class="text-amber-600 font-bold text-lg">৳400</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6">Perfect balance of espresso, hot milk, and airy foam.</p>
+                        <button onclick="alert('Cappuccino added to your cart!')" class="w-full bg-gray-900 text-white py-3 rounded-xl font-semibold hover:bg-amber-600 transition-colors">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cart-view" class="view-section hidden-view max-w-5xl mx-auto px-4 py-16 fade-in w-full">
+            <h2 class="text-3xl font-extrabold mb-8 text-gray-900">Checkout</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <img src="assets/coffee2.jpg" class="w-16 h-16 rounded-lg object-cover">
+                            <div>
+                                <h4 class="font-bold text-lg">Artisan Latte</h4>
+                                <p class="text-gray-500 text-sm">Quantity: 1</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-lg">৳450</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <img src="assets/coffee1.jpeg" class="w-16 h-16 rounded-lg object-cover">
+                            <div>
+                                <h4 class="font-bold text-lg">Classic Espresso</h4>
+                                <p class="text-gray-500 text-sm">Quantity: 2</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-lg">৳600</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit">
+                    <h3 class="text-xl font-bold mb-4 border-b pb-4">Order Summary</h3>
+                    <div class="flex justify-between mb-2 text-gray-600"><span>Subtotal</span><span>৳1050</span></div>
+                    <div class="flex justify-between mb-4 text-gray-600"><span>Tax (10%)</span><span>৳105</span></div>
+                    <div class="flex justify-between mb-6 text-xl font-extrabold text-gray-900 border-t pt-4"><span>Total</span><span>৳1155</span></div>
+                    
+                    <h4 class="font-bold mb-3 text-sm text-gray-500 uppercase tracking-wider">Select Payment Method</h4>
+                    <form onsubmit="event.preventDefault(); switchView('success-view');" class="space-y-3">
+                        <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition">
+                            <input type="radio" name="payment" class="mr-3 accent-amber-600" required>
+                            <i class="fa-regular fa-credit-card text-xl mr-3 text-blue-600"></i> <span class="font-medium">Credit/Debit Card</span>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition">
+                            <input type="radio" name="payment" class="mr-3 accent-amber-600">
+                            <span class="font-bold text-pink-600 mr-2 text-lg">bKash</span> <span class="font-medium">Mobile Wallet</span>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition">
+                            <input type="radio" name="payment" class="mr-3 accent-amber-600">
+                            <span class="font-bold text-orange-600 mr-2 text-lg">Nagad</span> <span class="font-medium">Mobile Wallet</span>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition">
+                            <input type="radio" name="payment" class="mr-3 accent-amber-600">
+                            <i class="fa-solid fa-building-columns text-xl mr-3 text-teal-600"></i> <span class="font-medium">Online Banking</span>
+                        </label>
+                        <button type="submit" class="w-full bg-amber-600 text-white py-4 rounded-xl font-bold text-lg mt-6 hover:bg-amber-700 transition shadow-lg btn-modern">Complete Demo Checkout · ৳1,155</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="success-view" class="view-section hidden-view flex-grow flex items-center justify-center p-4 fade-in">
+            <div class="text-center bg-white p-10 rounded-3xl shadow-lg border border-gray-100 max-w-md w-full">
+                <div class="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa-solid fa-check text-5xl text-green-500"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Demo Checkout Complete</h2>
+                <p class="text-gray-500 mb-8">This screen demonstrates the checkout flow only. No payment was processed and no order was saved.</p>
+                <div class="space-y-3">
+                    <button onclick="switchView('history-view')" class="w-full bg-gray-900 text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition">View Order History</button>
+                    <button onclick="switchView('home-view')" class="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-200 transition">Return to Home</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="reserve-view" class="view-section hidden-view max-w-2xl mx-auto px-4 py-16 fade-in w-full">
+            <div class="bg-white p-10 rounded-3xl shadow-sm border border-gray-100">
+                <h2 class="text-3xl font-extrabold mb-2">Reserve a Table</h2>
+                <p class="text-gray-500 mb-8">Skip the line. Book your perfect spot for work or relaxation.</p>
+                <form class="space-y-6" onsubmit="event.preventDefault(); alert('Demo only: the reservation form was submitted, but no booking was saved or email sent.'); switchView('home-view');">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Date</label>
+                            <input type="date" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Time</label>
+                            <input type="time" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Party Size</label>
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition">
+                            <option>1 Person</option>
+                            <option>2 People</option>
+                            <option>3-4 People</option>
+                            <option>5+ People (Large Group)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-amber-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-amber-700 transition btn-modern">Confirm Reservation</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="history-view" class="view-section hidden-view max-w-5xl mx-auto px-4 py-16 fade-in w-full">
+            <h2 class="text-3xl font-extrabold mb-8">My Orders</h2>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <table class="w-full text-left text-sm text-gray-600">
+                    <thead class="bg-gray-50 border-b border-gray-100">
+                        <tr>
+                            <th class="p-5 font-bold text-gray-900">Order ID</th>
+                            <th class="p-5 font-bold text-gray-900">Date</th>
+                            <th class="p-5 font-bold text-gray-900">Items</th>
+                            <th class="p-5 font-bold text-gray-900">Total</th>
+                            <th class="p-5 font-bold text-gray-900">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-5 font-medium text-gray-900">#ORD-8439</td>
+                            <td class="p-5">Today, 10:42 AM</td>
+                            <td class="p-5">1x Latte, 2x Espresso</td>
+                            <td class="p-5 font-bold">৳1155</td>
+                            <td class="p-5"><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold">Preparing</span></td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="p-5 font-medium text-gray-900">#ORD-7102</td>
+                            <td class="p-5">Oct 12, 2026</td>
+                            <td class="p-5">2x Cappuccino</td>
+                            <td class="p-5 font-bold">৳800</td>
+                            <td class="p-5"><span class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-xs font-bold">Completed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="contact-view" class="view-section hidden-view max-w-5xl mx-auto px-4 py-16 fade-in w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h2 class="text-3xl font-extrabold mb-6">Get in Touch</h2>
+                    <p class="text-gray-500 mb-8">Have a question or feedback? We would love to hear from you. Fill out the form or reach us via our contact details.</p>
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-amber-100 text-amber-600 p-3 rounded-full"><i class="fa-solid fa-location-dot"></i></div>
+                            <div><h4 class="font-bold text-gray-900">Location</h4><p class="text-gray-500">Dhaka, Bangladesh</p></div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-amber-100 text-amber-600 p-3 rounded-full"><i class="fa-solid fa-phone"></i></div>
+                            <div><h4 class="font-bold text-gray-900">Phone</h4><p class="text-gray-500">+880 1703-389516</p></div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-amber-100 text-amber-600 p-3 rounded-full"><i class="fa-solid fa-envelope"></i></div>
+                            <div><h4 class="font-bold text-gray-900">Email</h4><p class="text-gray-500">2023100000515@seu.edu.bd</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <form onsubmit="event.preventDefault(); alert('Demo only: the contact form was submitted locally. No message was sent to a server.');" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Name</label>
+                            <input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Email</label>
+                            <input type="email" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Message</label>
+                            <textarea rows="4" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="login-view" class="view-section hidden-view flex-grow flex items-center justify-center p-4 fade-in">
+            <div class="bg-white p-10 rounded-3xl shadow-xl border border-gray-100 w-full max-w-md">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-extrabold text-gray-900">Welcome Back</h2>
+                    <p class="text-gray-500 mt-2">Sign in to track orders and earn rewards.</p>
+                </div>
+                <form class="space-y-5" onsubmit="event.preventDefault(); alert('Demo only: authentication is not connected to a user database.'); switchView('home-view');">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
+                        <input type="email" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                        <input type="password" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                    </div>
+                    <button type="submit" class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-800 transition btn-modern">Sign In</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    Don't have an account? <a href="#" onclick="switchView('register-view')" class="text-amber-600 font-bold hover:underline cursor-pointer">Create one</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="register-view" class="view-section hidden-view flex-grow flex items-center justify-center p-4 fade-in">
+            <div class="bg-white p-10 rounded-3xl shadow-xl border border-gray-100 w-full max-w-md">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-extrabold text-gray-900">Create Account</h2>
+                    <p class="text-gray-500 mt-2">Join CoffeeHub for exclusive perks.</p>
+                </div>
+                <form class="space-y-4" onsubmit="event.preventDefault(); alert('Demo only: the registration form was submitted. No account was created or saved.'); switchView('login-view');">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+                        <input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Email Address</label>
+                        <input type="email" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Password</label>
+                        <input type="password" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-amber-500 outline-none transition" required>
+                    </div>
+                    <button type="submit" class="w-full bg-amber-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-amber-700 transition btn-modern mt-2">Sign Up</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    Already have an account? <a href="#" onclick="switchView('login-view')" class="text-amber-600 font-bold hover:underline cursor-pointer">Sign in here</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-login-view" class="view-section hidden-view flex-grow flex items-center justify-center p-4 fade-in bg-slate-900">
+            <div class="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="bg-slate-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-lock text-2xl text-slate-700"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-gray-900">Admin Access</h2>
+                </div>
+                <form class="space-y-5" onsubmit="event.preventDefault(); alert('Demo only: the admin screen is not protected by real authentication.'); switchMode('admin');">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Admin Username</label>
+                        <input type="text" placeholder="Demo username" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-slate-800 outline-none transition" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                        <input type="password" placeholder="Demo password" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-slate-800 outline-none transition" required>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-lg hover:bg-slate-800 transition btn-modern">Open Demo Admin View</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="admin-dash" class="admin-section hidden-view max-w-7xl mx-auto px-4 py-10 fade-in w-full bg-gray-50">
+            <h2 class="text-3xl font-extrabold mb-8 text-slate-900">System Overview (Reports)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-green-500">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Today's Revenue</p>
+                    <h3 class="text-3xl font-black text-gray-900">৳12,450</h3>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-blue-500">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Total Orders</p>
+                    <h3 class="text-3xl font-black text-gray-900">84</h3>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-amber-500">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Pending Reservations</p>
+                    <h3 class="text-3xl font-black text-gray-900">12</h3>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm border-l-4 border-l-purple-500">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Active Users</p>
+                    <h3 class="text-3xl font-black text-gray-900">1,402</h3>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-menu" class="admin-section hidden-view max-w-7xl mx-auto px-4 py-10 fade-in w-full bg-gray-50">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900">Manage Products</h2>
+                <button onclick="document.getElementById('product-modal').classList.remove('hidden')" class="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg">
+                    <i class="fa-solid fa-plus mr-2"></i> Add New Product
+                </button>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 border-b border-gray-200">
+                        <tr>
+                            <th class="p-5 font-bold text-gray-700">Image</th>
+                            <th class="p-5 font-bold text-gray-700">Product Name</th>
+                            <th class="p-5 font-bold text-gray-700">Price</th>
+                            <th class="p-5 font-bold text-gray-700 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr id="row-1" class="hover:bg-gray-50">
+                            <td class="p-5"><img src="assets/coffee1.jpeg" class="h-12 w-12 rounded-lg object-cover"></td>
+                            <td class="p-5 font-bold text-gray-900 text-base">Classic Espresso</td>
+                            <td class="p-5 font-medium">৳300</td>
+                            <td class="p-5 text-right space-x-3">
+                                <button onclick="alert('Opening Edit UI')" class="text-blue-600 font-bold"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                <button onclick="document.getElementById('row-1').remove(); alert('Product Deleted');" class="text-red-600 font-bold"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="admin-orders" class="admin-section hidden-view max-w-7xl mx-auto px-4 py-10 fade-in w-full bg-gray-50">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-8">Manage Orders</h2>
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 border-b border-gray-200">
+                        <tr>
+                            <th class="p-5 font-bold text-gray-700">Order ID</th>
+                            <th class="p-5 font-bold text-gray-700">Customer</th>
+                            <th class="p-5 font-bold text-gray-700">Items</th>
+                            <th class="p-5 font-bold text-gray-700">Total</th>
+                            <th class="p-5 font-bold text-gray-700">Status</th>
+                            <th class="p-5 font-bold text-gray-700 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-5 font-bold">#ORD-8439</td>
+                            <td class="p-5">Shihab Patwary</td>
+                            <td class="p-5">1x Latte, 2x Espresso</td>
+                            <td class="p-5 font-bold">৳1155</td>
+                            <td class="p-5">
+                                <select class="bg-gray-100 border border-gray-300 text-gray-700 rounded p-1 text-xs font-bold outline-none">
+                                    <option>Pending</option>
+                                    <option selected>Preparing</option>
+                                    <option>Completed</option>
+                                    <option>Cancelled</option>
+                                </select>
+                            </td>
+                            <td class="p-5 text-right"><button onclick="alert('Order Updated!')" class="text-white bg-slate-800 px-3 py-1 rounded text-xs">Update</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="admin-users" class="admin-section hidden-view max-w-7xl mx-auto px-4 py-10 fade-in w-full bg-gray-50">
+            <h2 class="text-3xl font-extrabold text-slate-900 mb-8">Manage Users</h2>
+            <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 border-b border-gray-200">
+                        <tr>
+                            <th class="p-5 font-bold text-gray-700">Name</th>
+                            <th class="p-5 font-bold text-gray-700">Email</th>
+                            <th class="p-5 font-bold text-gray-700">Role</th>
+                            <th class="p-5 font-bold text-gray-700">Join Date</th>
+                            <th class="p-5 font-bold text-gray-700 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        <tr id="user-1" class="hover:bg-gray-50">
+                            <td class="p-5 font-bold">Shihab Patwary</td>
+                            <td class="p-5">2023100000515@seu.edu.bd</td>
+                            <td class="p-5"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">Customer</span></td>
+                            <td class="p-5">Oct 10, 2026</td>
+                            <td class="p-5 text-right space-x-3">
+                                <button onclick="alert('User Banned!')" class="text-orange-600 font-bold"><i class="fa-solid fa-ban"></i> Ban</button>
+                                <button onclick="document.getElementById('user-1').remove(); alert('User Deleted');" class="text-red-600 font-bold"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-amber-600 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12 border-b border-gray-800 pb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="bg-amber-600 text-white p-2 rounded-lg inline-block"><i class="fa-solid fa-mug-hot text-xl"></i></div>
+                        <span class="font-bold text-2xl tracking-tighter text-white">Coffee<span class="text-amber-600">Hub</span></span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">The modern destination for coffee lovers. Handcrafted beverages, locally sourced pastries, and an atmosphere designed for comfort.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="h-10 w-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-amber-600 transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="h-10 w-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-amber-600 transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="h-10 w-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-amber-600 transition"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-6 tracking-wide uppercase">Developer Contact</h4>
+                    <ul class="space-y-4 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-user mt-1 mr-3 text-amber-500"></i>
+                            <span class="font-medium text-gray-200">Shihab Patwary</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-phone mt-1 mr-3 text-amber-500"></i>
+                            <span>+880 1703-389516</span>
+                        </li>
+                        <li class="flex items-start break-all">
+                            <i class="fa-solid fa-envelope mt-1 mr-3 text-amber-500"></i>
+                            <span>2023100000515@seu.edu.bd</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-6 tracking-wide uppercase">Payment Interface Preview</h4>
+                    <p class="text-gray-400 text-sm mb-4">Payment methods are shown as interface examples only. No financial transactions are processed.</p>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="bg-white px-3 py-2 rounded flex items-center justify-center"><i class="fa-brands fa-cc-visa text-blue-800 text-2xl"></i></div>
+                        <div class="bg-white px-3 py-2 rounded flex items-center justify-center"><i class="fa-brands fa-cc-mastercard text-red-600 text-2xl"></i></div>
+                        <div class="bg-white px-3 py-2 rounded flex items-center justify-center"><i class="fa-brands fa-cc-amex text-blue-500 text-2xl"></i></div>
+                        <div class="bg-gray-800 px-3 py-2 rounded flex items-center justify-center text-pink-500 font-bold text-sm border border-gray-700">bKash</div>
+                        <div class="bg-gray-800 px-3 py-2 rounded flex items-center justify-center text-orange-500 font-bold text-sm border border-gray-700">Nagad</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 CoffeeHub. All Rights Reserved.</p>
+                <div class="mt-4 md:mt-0 space-x-4 flex">
+                    <button onclick="openModal('privacy-modal')" class="hover:text-white transition cursor-pointer">Privacy Policy</button>
+                    <button onclick="openModal('terms-modal')" class="hover:text-white transition cursor-pointer">Terms of Service</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="product-detail-modal" class="hidden fixed inset-0 modal-overlay z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full relative overflow-hidden flex flex-col md:flex-row">
+            <button onclick="closeModal('product-detail-modal')" class="absolute top-4 right-4 bg-white rounded-full p-2 text-gray-600 hover:text-black z-10"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="md:w-1/2 h-64 md:h-auto">
+                <img id="detail-img" src="" class="w-full h-full object-cover">
+            </div>
+            <div class="p-8 md:w-1/2 flex flex-col justify-center">
+                <h3 id="detail-title" class="text-2xl font-extrabold text-gray-900 mb-2"></h3>
+                <span id="detail-price" class="text-amber-600 font-bold text-2xl mb-4"></span>
+                <p id="detail-desc" class="text-gray-600 mb-6"></p>
+                
+                <div class="border-t border-gray-100 pt-4 mb-6">
+                    <h4 class="font-bold text-sm text-gray-900 mb-2">Customer Reviews:</h4>
+                    <div class="flex items-center space-x-1 text-amber-500 text-sm mb-1">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                        <span class="text-gray-500 ml-2">(4.8/5 - 120 reviews)</span>
+                    </div>
+                    <p class="text-xs text-gray-500 italic">"Best coffee I've had in Dhaka! Highly recommended." - Sarah J.</p>
+                </div>
+
+                <button onclick="alert('Item Added to Cart!'); closeModal('product-detail-modal');" class="w-full bg-gray-900 text-white py-3 rounded-xl font-bold hover:bg-amber-600 transition">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-modal" class="hidden fixed inset-0 modal-overlay z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-lg w-full relative">
+            <button onclick="closeModal('product-modal')" class="absolute top-4 right-6 text-gray-400 hover:text-gray-900 text-2xl">&times;</button>
+            <h3 class="text-2xl font-extrabold mb-6">Add New Product</h3>
+            <form onsubmit="event.preventDefault(); alert('Demo only: the product form was submitted. No database is connected and no product was saved.'); closeModal('product-modal');" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Product Name</label>
+                    <input type="text" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-slate-800 outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Price (৳)</label>
+                    <input type="number" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-slate-800 outline-none" required>
+                </div>
+                <button type="submit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold mt-4 hover:bg-slate-800 transition">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="privacy-modal" class="hidden fixed inset-0 modal-overlay z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full relative max-h-[80vh] overflow-y-auto">
+            <button onclick="closeModal('privacy-modal')" class="absolute top-4 right-6 text-gray-400 hover:text-gray-900 text-2xl">&times;</button>
+            <h3 class="text-2xl font-extrabold mb-4 border-b pb-2">Privacy Policy</h3>
+            <div class="text-gray-600 space-y-4 text-sm">
+                <p><strong>1. Introduction:</strong> Welcome to CoffeeHub. We are committed to protecting your personal information and your right to privacy.</p>
+                <p><strong>2. Information we collect:</strong> We collect personal information that you provide to us when registering at the website, expressing an interest in obtaining information about us or our products.</p>
+                <p><strong>3. How we use your information:</strong> We use personal information collected via our website for a variety of business purposes described below (e.g., to process your order).</p>
+                <p><em>*This is a demo privacy policy designed for the Coffee Shop prototype.*</em></p>
+            </div>
+            <button onclick="closeModal('privacy-modal')" class="mt-6 w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-bold hover:bg-gray-300">Close</button>
+        </div>
+    </div>
+
+    <div id="terms-modal" class="hidden fixed inset-0 modal-overlay z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full relative max-h-[80vh] overflow-y-auto">
+            <button onclick="closeModal('terms-modal')" class="absolute top-4 right-6 text-gray-400 hover:text-gray-900 text-2xl">&times;</button>
+            <h3 class="text-2xl font-extrabold mb-4 border-b pb-2">Terms of Service</h3>
+            <div class="text-gray-600 space-y-4 text-sm">
+                <p><strong>1. Agreement to Terms:</strong> These Terms of Service constitute a legally binding agreement made between you and CoffeeHub.</p>
+                <p><strong>2. Intellectual Property Rights:</strong> Unless otherwise indicated, the Site is our proprietary property.</p>
+                <p><strong>3. User Representations:</strong> By using the Site, you represent and warrant that all registration information you submit will be true, accurate, current, and complete.</p>
+                <p><em>*This is a demo terms of service designed for the Coffee Shop prototype.*</em></p>
+            </div>
+            <button onclick="closeModal('terms-modal')" class="mt-6 w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-bold hover:bg-gray-300">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function hideAllViews() {
+            document.querySelectorAll('.view-section, .admin-section').forEach(el => {
+                el.classList.add('hidden-view');
+            });
+            window.scrollTo(0,0);
+        }
+
+        function switchView(viewId) {
+            hideAllViews();
+            document.getElementById(viewId).classList.remove('hidden-view');
+        }
+
+        function switchMode(mode) {
+            if (mode === 'admin') {
+                document.getElementById('user-nav').classList.add('hidden-view');
+                document.getElementById('admin-nav').classList.remove('hidden-view');
+                document.body.classList.remove('bg-gray-50');
+                document.body.classList.add('bg-slate-50');
+                switchView('admin-dash');
+            } else {
+                document.getElementById('admin-nav').classList.add('hidden-view');
+                document.getElementById('user-nav').classList.remove('hidden-view');
+                document.body.classList.add('bg-gray-50');
+                document.body.classList.remove('bg-slate-50');
+                switchView('home-view');
+            }
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Product Details Populator
+        function openProductDetail(title, imageSrc, price, desc) {
+            document.getElementById('detail-title').innerText = title;
+            document.getElementById('detail-img').src = imageSrc;
+            document.getElementById('detail-price').innerText = '৳' + price;
+            document.getElementById('detail-desc').innerText = desc;
+            openModal('product-detail-modal');
+        }
+    </script>
+</body>
+</html>
